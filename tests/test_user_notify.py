@@ -31,15 +31,7 @@ class ConfigTests(unittest.TestCase):
     def test_reads_ini(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notifier.conf"
-            path.write_text(
-                "[notify]\n"
-                "hooks_dir = /tmp/hooks\n"
-                "[slack]\n"
-                "webhook_url = https://hooks.example/xxx\n"
-                "channel = ops\n"
-                "username = WatchBot\n",
-                encoding="utf-8",
-            )
+            path.write_text("[notify]\nhooks_dir = /tmp/hooks\n[slack]\nwebhook_url = https://hooks.example/xxx\nchannel = ops\nusername = WatchBot\n", encoding="utf-8")
             cfg = notify.load_config(str(path))
             self.assertEqual(cfg["hooks_dir"], "/tmp/hooks")
             self.assertEqual(cfg["webhook_url"], "https://hooks.example/xxx")
@@ -91,14 +83,8 @@ class RunHooksTests(unittest.TestCase):
             d = Path(tmp)
             one = d / "10-one"
             two = d / "20-two"
-            one.write_text(
-                '#!/bin/sh\nprintf \'%s\' "$NOTIFY_TYPE" > "$(dirname "$0")/one.out"\nexit 1\n',
-                encoding="utf-8",
-            )
-            two.write_text(
-                '#!/bin/sh\nprintf \'%s\' "$NOTIFY_HOST" > "$(dirname "$0")/two.out"\n',
-                encoding="utf-8",
-            )
+            one.write_text('#!/bin/sh\nprintf \'%s\' "$NOTIFY_TYPE" > "$(dirname "$0")/one.out"\nexit 1\n', encoding="utf-8")
+            two.write_text('#!/bin/sh\nprintf \'%s\' "$NOTIFY_HOST" > "$(dirname "$0")/two.out"\n', encoding="utf-8")
             one.chmod(0o755)
             two.chmod(0o755)
             env = os.environ.copy()
@@ -116,10 +102,7 @@ class RunHooksTests(unittest.TestCase):
             conf.write_text(f"[notify]\nhooks_dir = {hooks}\n", encoding="utf-8")
             marker = hooks / "ok"
             hook = hooks / "10-ok"
-            hook.write_text(
-                f"#!/bin/sh\nprintf done > '{marker}'\nexit 2\n",
-                encoding="utf-8",
-            )
+            hook.write_text(f"#!/bin/sh\nprintf done > '{marker}'\nexit 2\n", encoding="utf-8")
             hook.chmod(0o755)
             old = os.environ.get("USER_NOTIFIER_CONFIG")
             os.environ["USER_NOTIFIER_CONFIG"] = str(conf)
@@ -149,10 +132,7 @@ class MainDispatchTests(unittest.TestCase):
             "channel": "audit",
             "username": "AuditBot",
         }
-        with (
-            patch.object(notify, "load_config", return_value=config),
-            patch.object(notify, "list_hooks", side_effect=OSError("hooks unreadable")),
-        ):
+        with patch.object(notify, "load_config", return_value=config), patch.object(notify, "list_hooks", side_effect=OSError("hooks unreadable")):
             self.assertEqual(notify.main(["ssh", "h", "d", "open"]), 0)
 
 

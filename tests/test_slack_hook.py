@@ -12,14 +12,7 @@ slack = load_script("slack_hook", "src/hooks/50-slack")
 
 class PayloadTests(unittest.TestCase):
     def test_fields_and_color(self):
-        payload = slack.build_payload(
-            "sudo",
-            "testhost",
-            "wolf is impersonating root on /dev/pts/0",
-            "danger",
-            "audit",
-            "AuditBot",
-        )
+        payload = slack.build_payload("sudo", "testhost", "wolf is impersonating root on /dev/pts/0", "danger", "audit", "AuditBot")
         self.assertEqual(payload["channel"], "audit")
         self.assertEqual(payload["username"], "AuditBot")
         att = payload["attachments"][0]
@@ -46,10 +39,7 @@ class MainTests(unittest.TestCase):
             "SLACK_CHANNEL": "audit",
             "SLACK_USERNAME": "AuditBot",
         }
-        with (
-            patch.dict(os.environ, env, clear=False),
-            patch.object(slack, "post_webhook") as post,
-        ):
+        with patch.dict(os.environ, env, clear=False), patch.object(slack, "post_webhook") as post:
             self.assertEqual(slack.main(), 0)
             post.assert_not_called()
 
@@ -63,10 +53,7 @@ class MainTests(unittest.TestCase):
             "SLACK_CHANNEL": "audit",
             "SLACK_USERNAME": "AuditBot",
         }
-        with (
-            patch.dict(os.environ, env, clear=False),
-            patch.object(slack, "post_webhook") as post,
-        ):
+        with patch.dict(os.environ, env, clear=False), patch.object(slack, "post_webhook") as post:
             self.assertEqual(slack.main(), 0)
             post.assert_called_once()
             url, payload = post.call_args.args
@@ -76,11 +63,7 @@ class MainTests(unittest.TestCase):
     def test_argv_fallback_and_open_state_color(self):
         env = {"SLACK_WEBHOOK_URL": "https://hooks.example/xxx"}
         argv = ["50-slack", "ssh", "testhost", "wolf has logged on", "open"]
-        with (
-            patch.dict(os.environ, env, clear=True),
-            patch.object(slack, "post_webhook") as post,
-            patch.object(slack.sys, "argv", argv),
-        ):
+        with patch.dict(os.environ, env, clear=True), patch.object(slack, "post_webhook") as post, patch.object(slack.sys, "argv", argv):
             self.assertEqual(slack.main(), 0)
             post.assert_called_once()
             _, payload = post.call_args.args
@@ -101,11 +84,7 @@ class MainTests(unittest.TestCase):
             "SLACK_CHANNEL": "audit",
             "SLACK_USERNAME": "AuditBot",
         }
-        with (
-            patch.dict(os.environ, env, clear=False),
-            patch.object(slack, "post_webhook", side_effect=OSError("boom")),
-            patch.object(slack, "_log") as log,
-        ):
+        with patch.dict(os.environ, env, clear=False), patch.object(slack, "post_webhook", side_effect=OSError("boom")), patch.object(slack, "_log") as log:
             self.assertEqual(slack.main(), 1)
             logged = " ".join(str(c) for c in log.call_args.args)
             self.assertNotIn("hooks.example/secret", logged)
